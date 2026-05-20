@@ -1,0 +1,10 @@
+
+services:
+  attendance:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app/static/uploads:/app/static/uploads
+      - ./app/attendance.csv:/app/attendance.csv
+    restart: unless-stopped

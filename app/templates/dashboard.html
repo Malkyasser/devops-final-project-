@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --card: #161920;
+      --border: #2a2d35;
+      --accent: #4ade80;
+      --accent2: #22d3ee;
+      --text: #f0f2f5;
+      --muted: #8891a4;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 32px 24px;
+      background-image: radial-gradient(ellipse at 80% 10%, rgba(34,211,238,0.05) 0%, transparent 50%);
+    }
+
+    .page-header {
+      max-width: 1000px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text) 40%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-family: 'Syne', sans-serif;
+      border: 1px solid rgba(74,222,128,0.3);
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .back-link:hover { background: rgba(74,222,128,0.1); }
+
+    .logout-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-family: 'Syne', sans-serif;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .logout-link:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+
+    /* Stats */
+    .stats-grid {
+      max-width: 1000px;
+      margin: 0 auto 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+    }
+
+    .stat-card .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      margin-top: 8px;
+      color: var(--accent);
+    }
+
+    .stat-card .value.small {
+      font-size: 22px;
+      margin-top: 10px;
+    }
+
+    .stat-card.cyan .value { color: var(--accent2); }
+    .stat-card.white .value { color: var(--text); }
+
+    /* Table */
+    .table-wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      background: rgba(74,222,128,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(74,222,128,0.3);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 20px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    tbody td {
+      padding: 14px 20px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .photo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(74,222,128,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(74,222,128,0.3);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty p { font-size: 15px; }
+
+    @media (max-width: 600px) {
+      .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>📋 Attendance Dashboard</h1>
+    <p>Real-time overview of today's session</p>
+  </div>
+  <div class="header-actions">
+    <a href="/" class="back-link">← Student Page</a>
+    <a href="/logout" class="logout-link">Logout</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Total Check-ins</div>
+    <div class="value">{{ stats.total }}</div>
+  </div>
+  <div class="stat-card cyan">
+    <div class="label">Unique Students</div>
+    <div class="value">{{ stats.unique_students }}</div>
+  </div>
+  <div class="stat-card white">
+    <div class="label">Attendance Rate</div>
+    <div class="value">{{ stats.attendance_rate }}%</div>
+  </div>
+  <div class="stat-card cyan">
+    <div class="label">Peak Check-in Hour</div>
+    <div class="value small">{{ stats.peak_hour }}</div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="table-wrap">
+  <div class="table-header">
+    <h2>Student Records</h2>
+    <span class="count-badge">{{ records|length }} records</span>
+  </div>
+
+  {% if records %}
+  <table>
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Student ID</th>
+        <th>Name</th>
+        <th class="hide-mobile">Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>
+          <img class="photo-thumb"
+               src="{{ url_for('static', filename='uploads/' + r.photo) }}"
+               alt="{{ r.name }}"
+               onerror="this.src='https://ui-avatars.com/api/?name={{ r.name }}&background=2a2d35&color=8891a4'" />
+        </td>
+        <td>{{ r.student_id }}</td>
+        <td><strong>{{ r.name }}</strong></td>
+        <td class="hide-mobile" style="color: var(--muted); font-size: 13px;">{{ r.timestamp }}</td>
+        <td><span class="status-badge">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="icon">📭</div>
+    <p>No attendance records yet. Students will appear here once they check in.</p>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance — Check In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --card: #161920;
+      --border: #2a2d35;
+      --accent: #4ade80;
+      --accent2: #22d3ee;
+      --text: #f0f2f5;
+      --muted: #8891a4;
+      --error: #f87171;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(74,222,128,0.06) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(34,211,238,0.06) 0%, transparent 60%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(74,222,128,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(74,222,128,0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--text) 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .flash.success { background: rgba(74,222,128,0.1); color: var(--accent); border: 1px solid rgba(74,222,128,0.3); }
+    .flash.error   { background: rgba(248,113,113,0.1); color: var(--error); border: 1px solid rgba(248,113,113,0.3); }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* Camera section */
+    .camera-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg);
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .camera-box:hover { border-color: var(--accent2); }
+    .camera-box .icon { font-size: 36px; }
+    .camera-box .hint { color: var(--muted); font-size: 13px; }
+
+    #preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      border-radius: 10px;
+    }
+    #preview.visible { display: block; }
+
+    #photo-input { display: none; }
+
+    .btn-camera {
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px;
+      background: rgba(34,211,238,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(34,211,238,0.3);
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-camera:hover { background: rgba(34,211,238,0.2); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent), #16a34a);
+      color: #0a1a0e;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+
+    .doctor-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .doctor-link a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .doctor-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">📍 Live Session</div>
+  <h1>Mark Your Attendance</h1>
+  <p class="subtitle">Fill in your details and take a photo to check in</p>
+</header>
+
+<div class="card">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" enctype="multipart/form-data" id="attendance-form">
+
+    <div class="field">
+      <label>Student ID</label>
+      <input type="text" name="student_id" placeholder="e.g. 20210123" required />
+    </div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" name="name" placeholder="e.g. Ahmed Mohamed" required />
+    </div>
+
+    <div class="field">
+      <label>Doctor's Code</label>
+      <input type="password" name="code" placeholder="Enter the code given by your doctor" required />
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Your Photo (required)</label>
+      <div class="camera-box" onclick="document.getElementById('photo-input').click()">
+        <span class="icon">📷</span>
+        <span class="hint">Tap to take a photo</span>
+        <img id="preview" alt="preview" />
+      </div>
+      <button type="button" class="btn-camera" onclick="document.getElementById('photo-input').click()">
+        📸 Open Camera
+      </button>
+      <input type="file" name="photo" id="photo-input" accept="image/*" capture="user" required />
+    </div>
+
+    <button type="submit" class="btn-submit">✅ Submit Attendance</button>
+  </form>
+
+  <div class="divider"></div>
+  <div class="doctor-link">
+    Are you the doctor? <a href="/dashboard">View Dashboard →</a>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('photo-input').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const preview = document.getElementById('preview');
+        preview.src = e.target.result;
+        preview.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+
+</body>
+</html>
